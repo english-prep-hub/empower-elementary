@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Prep Hub | Class Management</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#f4f7fb;
+  color:#15213b;
+  font:16px system-ui,sans-serif;
+}
+
+header{
+  background:#071d43;
+  color:white;
+  padding:35px 20px;
+  border-bottom:6px solid #f42b59;
+}
+
+.header-inner{
+  max-width:1000px;
+  margin:auto;
+}
+
+header small{
+  font-size:13px;
+}
+
+h1{
+  margin:8px 0 12px;
+  font-size:32px;
+}
+
+header p{
+  margin:0;
+}
+
+main{
+  max-width:1000px;
+  margin:30px auto;
+  padding:0 20px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+  margin-bottom:24px;
+}
+
+.stat{
+  background:white;
+  border:1px solid #dce4ef;
+  border-radius:14px;
+  padding:22px;
+}
+
+.stat span{
+  color:#64748b;
+  font-size:14px;
+}
+
+.stat strong{
+  display:block;
+  font-size:32px;
+  margin-top:8px;
+}
+
+.panel{
+  background:white;
+  border:1px solid #dce4ef;
+  border-radius:14px;
+  padding:22px;
+}
+
+.panel-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+h2{
+  margin:0;
+  font-size:24px;
+}
+
+button{
+  background:#071d43;
+  color:white;
+  border:0;
+  border-radius:7px;
+  padding:13px 18px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:disabled{
+  background:#dce3ed;
+  color:#64748b;
+  cursor:not-allowed;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #cbd5e1;
+  border-radius:7px;
+  font-size:15px;
+  margin-bottom:14px;
+}
+
+.table-wrap{
+  overflow-x:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+}
+
+th{
+  background:#f1f5f9;
+  padding:14px 10px;
+  font-size:13px;
+}
+
+td{
+  padding:16px 10px;
+  border-bottom:1px solid #e2e8f0;
+}
+
+.message{
+  color:#64748b;
+}
+
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:20px;
+}
+
+footer{
+  text-align:center;
+  color:#64748b;
+  font-size:13px;
+  padding:35px 20px;
+}
+
+@media(max-width:700px){
+  .stats{
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <small>ENGLISH PREP HUB</small>
+    <h1>Class Management</h1>
+    <p>Create classes and assign students and teachers.</p>
+  </div>
+</header>
+
+<main>
+
+  <section class="stats">
+
+    <div class="stat">
+      <span>Total Classes</span>
+      <strong id="total-classes">—</strong>
+    </div>
+
+    <div class="stat">
+      <span>Total Students</span>
+      <strong id="total-students">—</strong>
+    </div>
+
+    <div class="stat">
+      <span>Total Teachers</span>
+      <strong id="total-teachers">—</strong>
+    </div>
+
+    <div class="stat">
+      <span>Learning Modules</span>
+      <strong>17</strong>
+    </div>
+
+  </section>
+
+  <section class="panel">
+
+    <div class="panel-header">
+      <h2>Class List</h2>
+      <button disabled>+ Add Class</button>
+    </div>
+
+    <input
+      type="search"
+      id="search"
+      placeholder="Search classes by name..."
+      disabled
+    >
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Class Name</th>
+            <th>Teacher</th>
+            <th>Students</th>
+            <th>Created Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="class-list">
+          <tr>
+            <td colspan="5" class="message">
+              Class management setup in progress.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <div class="actions">
+
+    <button onclick="location.href='../'">
+      Back to Admin Dashboard
+    </button>
+
+    <button disabled>
+      Refresh Class List
+    </button>
+
+  </div>
+
+</main>
+
+<footer>
+  English Prep Hub · Learn · Practise · Improve
+</footer>
+
+</body>
+</html>
