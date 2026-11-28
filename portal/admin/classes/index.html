@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,18 +27,14 @@ header{
   margin:auto;
 }
 
-header small{
-  font-size:13px;
-}
+header small{font-size:13px}
 
 h1{
   margin:8px 0 12px;
   font-size:32px;
 }
 
-header p{
-  margin:0;
-}
+header p{margin:0}
 
 main{
   max-width:1000px;
@@ -77,6 +72,7 @@ main{
   border:1px solid #dce4ef;
   border-radius:14px;
   padding:22px;
+  margin-bottom:20px;
 }
 
 .panel-header{
@@ -92,6 +88,8 @@ h2{
   font-size:24px;
 }
 
+h3{margin-top:0}
+
 button{
   background:#071d43;
   color:white;
@@ -102,24 +100,48 @@ button{
   cursor:pointer;
 }
 
+button:hover:not(:disabled){
+  background:#163762;
+}
+
 button:disabled{
   background:#dce3ed;
   color:#64748b;
   cursor:not-allowed;
 }
 
-input{
+button.secondary{
+  background:#e2e8f0;
+  color:#15213b;
+}
+
+button.danger{
+  background:#be123c;
+}
+
+button.small{
+  padding:9px 12px;
+  font-size:12px;
+}
+
+input,select{
   width:100%;
   padding:14px;
   border:1px solid #cbd5e1;
   border-radius:7px;
   font-size:15px;
   margin-bottom:14px;
+  background:white;
 }
 
-.table-wrap{
-  overflow-x:auto;
+label{
+  display:block;
+  font-size:14px;
+  font-weight:600;
+  margin-bottom:7px;
 }
+
+.table-wrap{overflow-x:auto}
 
 table{
   width:100%;
@@ -136,10 +158,27 @@ th{
 td{
   padding:16px 10px;
   border-bottom:1px solid #e2e8f0;
+  font-size:14px;
 }
 
-.message{
-  color:#64748b;
+.message{color:#64748b}
+
+.notice{
+  padding:14px;
+  border-radius:8px;
+  margin-bottom:20px;
+  background:#e0f2fe;
+  color:#075985;
+}
+
+.notice.error{
+  background:#ffe4e6;
+  color:#be123c;
+}
+
+.notice.success{
+  background:#dcfce7;
+  color:#166534;
 }
 
 .actions{
@@ -148,6 +187,31 @@ td{
   gap:10px;
   margin-top:20px;
 }
+
+.member-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid #e2e8f0;
+}
+
+dialog{
+  width:min(540px,92vw);
+  border:1px solid #dce4ef;
+  border-radius:14px;
+  padding:26px;
+  color:#15213b;
+  max-height:85vh;
+  overflow:auto;
+}
+
+dialog::backdrop{
+  background:rgba(7,29,67,.55);
+}
+
+[hidden]{display:none!important}
 
 footer{
   text-align:center;
@@ -159,6 +223,11 @@ footer{
 @media(max-width:700px){
   .stats{
     grid-template-columns:repeat(2,1fr);
+  }
+
+  .panel-header{
+    align-items:flex-start;
+    flex-wrap:wrap;
   }
 }
 </style>
@@ -176,85 +245,729 @@ footer{
 
 <main>
 
-  <section class="stats">
+  <div id="auth-message" class="notice">
+    Checking administrator access...
+  </div>
 
-    <div class="stat">
-      <span>Total Classes</span>
-      <strong id="total-classes">—</strong>
+  <div id="dashboard" hidden>
+
+    <section class="stats">
+
+      <div class="stat">
+        <span>Total Classes</span>
+        <strong id="total-classes">—</strong>
+      </div>
+
+      <div class="stat">
+        <span>Total Students</span>
+        <strong id="total-students">—</strong>
+      </div>
+
+      <div class="stat">
+        <span>Total Teachers</span>
+        <strong id="total-teachers">—</strong>
+      </div>
+
+      <div class="stat">
+        <span>Learning Modules</span>
+        <strong>17</strong>
+      </div>
+
+    </section>
+
+    <div id="message" class="notice" hidden></div>
+
+    <section class="panel">
+
+      <div class="panel-header">
+        <h2>Class List</h2>
+        <button id="add-class">+ Add Class</button>
+      </div>
+
+      <input
+        type="search"
+        id="search"
+        placeholder="Search classes by name..."
+      >
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Class Name</th>
+              <th>Teacher</th>
+              <th>Students</th>
+              <th>Created Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="class-list"></tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <div class="actions">
+
+      <button onclick="location.href='../'">
+        Back to Admin Dashboard
+      </button>
+
+      <button id="refresh">
+        Refresh Class List
+      </button>
+
+      <button id="sign-out">
+        Sign out
+      </button>
+
     </div>
-
-    <div class="stat">
-      <span>Total Students</span>
-      <strong id="total-students">—</strong>
-    </div>
-
-    <div class="stat">
-      <span>Total Teachers</span>
-      <strong id="total-teachers">—</strong>
-    </div>
-
-    <div class="stat">
-      <span>Learning Modules</span>
-      <strong>17</strong>
-    </div>
-
-  </section>
-
-  <section class="panel">
-
-    <div class="panel-header">
-      <h2>Class List</h2>
-      <button disabled>+ Add Class</button>
-    </div>
-
-    <input
-      type="search"
-      id="search"
-      placeholder="Search classes by name..."
-      disabled
-    >
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Class Name</th>
-            <th>Teacher</th>
-            <th>Students</th>
-            <th>Created Date</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-
-        <tbody id="class-list">
-          <tr>
-            <td colspan="5" class="message">
-              Class management setup in progress.
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-  </section>
-
-  <div class="actions">
-
-    <button onclick="location.href='../'">
-      Back to Admin Dashboard
-    </button>
-
-    <button disabled>
-      Refresh Class List
-    </button>
 
   </div>
 
 </main>
 
+<dialog id="class-dialog">
+
+  <h2 id="dialog-title">Add Class</h2>
+
+  <br>
+
+  <form id="class-form">
+
+    <label for="class-name">Class Name</label>
+
+    <input
+      id="class-name"
+      placeholder="e.g. Elementary A"
+      maxlength="100"
+      required
+    >
+
+    <label for="teacher-select">Assigned Teacher</label>
+
+    <select id="teacher-select"></select>
+
+    <div class="actions">
+
+      <button type="submit" id="save-class">
+        Save Class
+      </button>
+
+      <button type="button" class="secondary"
+        onclick="document.getElementById('class-dialog').close()">
+        Cancel
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
+<dialog id="members-dialog">
+
+  <h2 id="members-title">Manage Students</h2>
+
+  <br>
+
+  <label for="student-select">Add Student</label>
+
+  <select id="student-select"></select>
+
+  <button id="add-student">+ Add Student</button>
+
+  <br><br>
+
+  <h3>Enrolled Students</h3>
+
+  <div id="member-list"></div>
+
+  <div class="actions">
+
+    <button class="secondary"
+      onclick="document.getElementById('members-dialog').close()">
+      Close
+    </button>
+
+  </div>
+
+</dialog>
+
 <footer>
   English Prep Hub · Learn · Practise · Improve
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const db = window.supabase.createClient(
+  'https://tvwglazzvvvyrlcdyd uk.supabase.co'.replace(/ /g,''),
+  'sb_publishable_mEpO9c-i8d5JG-SE_0-u4A_97WvIelZ'
+);
+
+const el = id => document.getElementById(id);
+
+let classes = [];
+let teachers = [];
+let students = [];
+let memberships = [];
+
+let editingClassId = null;
+let activeClassId = null;
+
+function notify(text,type='success'){
+
+  const box = el('message');
+
+  box.textContent = text;
+  box.className = 'notice ' + type;
+  box.hidden = false;
+}
+
+function fail(error){
+
+  const text = error?.message || String(error);
+
+  notify(text,'error');
+
+  if(
+    el('class-dialog').open ||
+    el('members-dialog').open
+  ){
+    alert(text);
+  }
+}
+
+async function checkAdmin(){
+
+  const {data,error} = await db.auth.getUser();
+
+  if(error || !data.user){
+
+    el('auth-message').textContent =
+      'Please sign in as an administrator.';
+
+    location.replace('../../');
+
+    return false;
+  }
+
+  const result = await db
+    .from('profiles')
+    .select('role')
+    .eq('id',data.user.id)
+    .single();
+
+  if(result.error){
+
+    el('auth-message').textContent =
+      'Access check failed: ' + result.error.message;
+
+    el('auth-message').className = 'notice error';
+
+    return false;
+  }
+
+  if(result.data?.role !== 'admin'){
+
+    el('auth-message').textContent =
+      'Administrator access required.';
+
+    location.replace('../../');
+
+    return false;
+  }
+
+  return true;
+}
+
+async function readAll(table,columns,order){
+
+  const rows = [];
+  const pageSize = 500;
+
+  for(let start=0;;start+=pageSize){
+
+    let query = db.from(table).select(columns);
+
+    for(const column of order){
+      query = query.order(column);
+    }
+
+    const {data,error} = await query
+      .range(start,start+pageSize-1);
+
+    if(error) throw error;
+
+    rows.push(...data);
+
+    if(data.length < pageSize) break;
+  }
+
+  return rows;
+}
+
+async function loadData(){
+
+  try{
+
+    const [classData,profileData,memberData] =
+      await Promise.all([
+
+        readAll(
+          'classes',
+          'id,name,teacher_id,created_at',
+          ['id']
+        ),
+
+        readAll(
+          'profiles',
+          'id,full_name,role',
+          ['id']
+        ),
+
+        readAll(
+          'class_members',
+          'class_id,student_id',
+          ['class_id','student_id']
+        )
+
+      ]);
+
+    classes = classData.sort(
+      (a,b) => a.name.localeCompare(b.name)
+    );
+
+    teachers = profileData.filter(
+      p => p.role === 'teacher'
+    );
+
+    students = profileData.filter(
+      p => p.role === 'student'
+    );
+
+    memberships = memberData;
+
+    el('total-classes').textContent = classes.length;
+    el('total-teachers').textContent = teachers.length;
+    el('total-students').textContent = students.length;
+
+    renderClasses();
+
+    return true;
+
+  }catch(error){
+
+    fail(error);
+
+    return false;
+  }
+}
+
+function makeButton(text,handler,style='small'){
+
+  const button = document.createElement('button');
+
+  button.textContent = text;
+  button.className = style;
+  button.type = 'button';
+  button.addEventListener('click',handler);
+
+  return button;
+}
+
+function renderClasses(){
+
+  const query = el('search').value
+    .trim().toLowerCase();
+
+  const filtered = classes.filter(
+    c => c.name.toLowerCase().includes(query)
+  );
+
+  const tbody = el('class-list');
+
+  tbody.replaceChildren();
+
+  if(!filtered.length){
+
+    const row = tbody.insertRow();
+    const cell = row.insertCell();
+
+    cell.colSpan = 5;
+    cell.className = 'message';
+
+    cell.textContent = query
+      ? 'No matching classes found.'
+      : 'No classes created yet.';
+
+    return;
+  }
+
+  filtered.forEach(c => {
+
+    const teacher = teachers.find(
+      t => t.id === c.teacher_id
+    );
+
+    const count = memberships.filter(
+      m => m.class_id === c.id
+    ).length;
+
+    const row = tbody.insertRow();
+
+    row.insertCell().textContent = c.name;
+
+    row.insertCell().textContent =
+      teacher?.full_name ||
+      (c.teacher_id ? 'Teacher unavailable' : 'Not assigned');
+
+    row.insertCell().textContent = count;
+
+    row.insertCell().textContent = c.created_at
+      ? new Date(c.created_at).toLocaleDateString('en-GB')
+      : '—';
+
+    const actions = row.insertCell();
+
+    actions.append(
+
+      makeButton('Edit',() => openClassDialog(c)),
+
+      document.createTextNode(' '),
+
+      makeButton('Students',() => openMembers(c))
+
+    );
+  });
+}
+
+function fillSelect(select,items,placeholder){
+
+  select.replaceChildren(
+    new Option(placeholder,'')
+  );
+
+  [...items].sort(
+    (a,b) => (a.full_name || '')
+      .localeCompare(b.full_name || '')
+  ).forEach(item => {
+
+    select.add(
+      new Option(
+        item.full_name || 'Unnamed user',
+        item.id
+      )
+    );
+
+  });
+}
+
+function openClassDialog(c=null){
+
+  editingClassId = c?.id || null;
+
+  el('dialog-title').textContent =
+    c ? 'Edit Class' : 'Add Class';
+
+  el('class-name').value = c?.name || '';
+
+  fillSelect(
+    el('teacher-select'),
+    teachers,
+    'No teacher assigned'
+  );
+
+  if(
+    c?.teacher_id &&
+    !teachers.some(t => t.id === c.teacher_id)
+  ){
+    el('teacher-select').add(
+      new Option('Current teacher',c.teacher_id)
+    );
+  }
+
+  el('teacher-select').value =
+    c?.teacher_id || '';
+
+  el('class-dialog').showModal();
+}
+
+el('class-form').addEventListener(
+  'submit',
+  async event => {
+
+    event.preventDefault();
+
+    const name = el('class-name').value.trim();
+
+    if(!name) return;
+
+    const payload = {
+
+      name,
+
+      teacher_id:
+        el('teacher-select').value || null
+
+    };
+
+    const button = el('save-class');
+
+    button.disabled = true;
+
+    try{
+
+      const result = editingClassId
+
+        ? await db.from('classes')
+            .update(payload)
+            .eq('id',editingClassId)
+            .select('id')
+            .single()
+
+        : await db.from('classes')
+            .insert(payload)
+            .select('id')
+            .single();
+
+      if(result.error) throw result.error;
+
+      el('class-dialog').close();
+
+      notify(
+        editingClassId
+          ? 'Class updated successfully.'
+          : 'Class created successfully.'
+      );
+
+      await loadData();
+
+    }catch(error){
+
+      fail(error);
+
+    }finally{
+
+      button.disabled = false;
+    }
+  }
+);
+
+function openMembers(c){
+
+  activeClassId = c.id;
+
+  el('members-title').textContent =
+    c.name + ' — Students';
+
+  renderMembers();
+
+  el('members-dialog').showModal();
+}
+
+function renderMembers(){
+
+  const enrolled = memberships.filter(
+    m => m.class_id === activeClassId
+  );
+
+  const enrolledIds = new Set(
+    enrolled.map(m => m.student_id)
+  );
+
+  const available = students.filter(
+    s => !enrolledIds.has(s.id)
+  );
+
+  fillSelect(
+    el('student-select'),
+    available,
+    'Select a student'
+  );
+
+  el('add-student').disabled =
+    available.length === 0;
+
+  const container = el('member-list');
+
+  container.replaceChildren();
+
+  if(!enrolled.length){
+
+    container.textContent =
+      'No students enrolled yet.';
+
+    return;
+  }
+
+  enrolled.forEach(member => {
+
+    const student = students.find(
+      s => s.id === member.student_id
+    );
+
+    const row = document.createElement('div');
+
+    row.className = 'member-row';
+
+    const name = document.createElement('span');
+
+    name.textContent =
+      student?.full_name || 'Student unavailable';
+
+    const remove = makeButton(
+
+      'Remove',
+
+      () => removeStudent(member.student_id),
+
+      'small danger'
+    );
+
+    row.append(name,remove);
+
+    container.append(row);
+
+  });
+}
+
+el('add-student').addEventListener(
+  'click',
+  async () => {
+
+    const studentId = el('student-select').value;
+
+    if(!studentId || !activeClassId) return;
+
+    const button = el('add-student');
+
+    button.disabled = true;
+
+    try{
+
+      const {error} = await db
+        .from('class_members')
+        .insert({
+
+          class_id:activeClassId,
+          student_id:studentId
+
+        });
+
+      if(error) throw error;
+
+      notify('Student added successfully.');
+
+      await loadData();
+
+    }catch(error){
+
+      fail(error);
+
+    }finally{
+
+      renderMembers();
+    }
+  }
+);
+
+async function removeStudent(studentId){
+
+  if(!confirm('Remove this student from the class?')){
+    return;
+  }
+
+  try{
+
+    const {error} = await db
+      .from('class_members')
+      .delete()
+      .eq('class_id',activeClassId)
+      .eq('student_id',studentId)
+      .select('student_id')
+      .single();
+
+    if(error) throw error;
+
+    notify('Student removed successfully.');
+
+    await loadData();
+
+    renderMembers();
+
+  }catch(error){
+
+    fail(error);
+  }
+}
+
+el('search').addEventListener(
+  'input',
+  renderClasses
+);
+
+el('add-class').addEventListener(
+  'click',
+  () => openClassDialog()
+);
+
+el('refresh').addEventListener(
+  'click',
+  async () => {
+
+    if(await loadData()){
+      notify('Class list refreshed.');
+    }
+
+  }
+);
+
+el('sign-out').addEventListener(
+  'click',
+  async () => {
+
+    const {error} = await db.auth.signOut();
+
+    if(error){
+
+      fail(error);
+
+      return;
+    }
+
+    location.replace('../../');
+  }
+);
+
+async function init(){
+
+  try{
+
+    if(!await checkAdmin()) return;
+
+    el('auth-message').hidden = true;
+
+    el('dashboard').hidden = false;
+
+    await loadData();
+
+  }catch(error){
+
+    el('auth-message').textContent =
+      error.message || String(error);
+
+    el('auth-message').className =
+      'notice error';
+  }
+}
+
+init();
+
+</script>
 
 </body>
 </html>
