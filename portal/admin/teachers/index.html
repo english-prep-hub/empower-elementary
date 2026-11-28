@@ -207,7 +207,7 @@ async function checkAdmin(){
   const {data,error} = await db.auth.getUser();
 
   if(error || !data.user){
-    location.replace('../../');
+    alert('Session check failed: ' + (error?.message || 'No user found'));
     return false;
   }
 
@@ -217,7 +217,7 @@ async function checkAdmin(){
     .single();
 
   if(result.error || result.data?.role !== 'admin'){
-    location.replace('../../');
+    alert('Admin check failed: ' + (result.error?.message || result.data?.role || 'No role found'));
     return false;
   }
 
