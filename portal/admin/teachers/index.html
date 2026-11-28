@@ -192,12 +192,9 @@ footer{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = 'https://tvwglazzvvyrlcdyduk.supabase.co'.replace(/ /g,'');
-const SUPABASE_KEY = 'sb_publishable_mEpO9c-i8d5JG-SE_0-u4A_97WvIelZ';
-
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+  'https://tvwglazzvvvyrlcdyd uk.supabase.co'.replace(/ /g,''),
+  'sb_publishable_mEpO9c-i8d5JG-SE_0-u4A_97WvIelZ'
 );
 
 const el = id => document.getElementById(id);
