@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Prep Hub | Admin Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f4f7fb;
+  color: #15213b;
+  font-family: system-ui, Arial, sans-serif;
+}
+
+header {
+  background: #0b2042;
+  color: white;
+  padding: 32px 24px;
+  border-bottom: 6px solid #f42b59;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: auto;
+}
+
+h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 10px 0;
+}
+
+header p { color: #dce6f6; }
+
+main { padding: 28px 24px; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.stat, .module {
+  background: white;
+  border: 1px solid #dbe2ec;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.stat span {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 38px;
+  color: #0b2042;
+  margin-top: 10px;
+}
+
+.modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.module h3 {
+  margin: 0 0 10px;
+  color: #0b2042;
+}
+
+.module p {
+  color: #475569;
+  line-height: 1.5;
+}
+
+button, .button {
+  display: inline-block;
+  background: #0b2042;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #e2e8f0;
+  color: #64748b;
+  cursor: default;
+}
+
+.tag {
+  font-size: 12px;
+  color: #a81b43;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 24px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+#dashboard[hidden] {
+  display: none;
+}
+
+#status {
+  padding: 20px;
+  text-align: center;
+}
+
+#error {
+  color: #a81b43;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="wrap">
+    <small>ENGLISH PREP HUB</small>
+    <h1>Admin Dashboard</h1>
+    <p id="welcome">Student & Teacher Portal</p>
+  </div>
+</header>
+
+<div id="status">Checking your account...</div>
+
+<main class="wrap" id="dashboard" hidden>
+
+  <h2>Overview</h2>
+
+  <div class="stats">
+
+    <div class="stat">
+      <span>Total Students</span>
+      <strong id="students">—</strong>
+    </div>
+
+    <div class="stat">
+      <span>Total Teachers</span>
+      <strong id="teachers">—</strong>
+    </div>
+
+    <div class="stat">
+      <span>Total Classes</span>
+      <strong id="classes">—</strong>
+    </div>
+
+    <div class="stat">
+      <span>Learning Modules</span>
+      <strong id="units">—</strong>
+    </div>
+
+  </div>
+
+  <p id="error" role="alert"></p>
+
+  <h2>Management</h2>
+
+  <div class="modules">
+
+    <div class="module">
+      <span class="tag">USERS</span>
+      <h3>Student Management</h3>
+      <p>Add students, manage accounts and view student profiles.</p>
+      <button disabled>Coming soon</button>
+    </div>
+
+    <div class="module">
+      <span class="tag">USERS</span>
+      <h3>Teacher Management</h3>
+      <p>Manage teacher accounts and class assignments.</p>
+      <button disabled>Coming soon</button>
+    </div>
+
+    <div class="module">
+      <span class="tag">CLASSES</span>
+      <h3>Class Management</h3>
+      <p>Create classes and assign students and teachers.</p>
+      <button disabled>Coming soon</button>
+    </div>
+
+    <div class="module">
+      <span class="tag">CONTENT</span>
+      <h3>Learning Content</h3>
+      <p>Access Empower Elementary learning modules.</p>
+      <a class="button" href="../../index.html">Open Learning Hub</a>
+    </div>
+
+    <div class="module">
+      <span class="tag">TRACKING</span>
+      <h3>Progress Reports</h3>
+      <p>Monitor activity completion and student performance.</p>
+      <button disabled>Coming soon</button>
+    </div>
+
+    <div class="module">
+      <span class="tag">WRITING</span>
+      <h3>Writing Submissions</h3>
+      <p>Monitor student writing and teacher feedback.</p>
+      <button disabled>Coming soon</button>
+    </div>
+
+    <div class="module">
+      <span class="tag">SYSTEM</span>
+      <h3>Settings</h3>
+      <p>Manage portal configuration and permissions.</p>
+      <button disabled>Coming soon</button>
+    </div>
+
+  </div>
+
+  <div class="toolbar">
+    <button id="refresh">Refresh Dashboard</button>
+    <button id="logout">Sign out</button>
+  </div>
+
+</main>
+
+<footer>English Prep Hub · Learn · Practise · Improve</footer>
+
+<script>
+const SUPABASE_URL = "https://tvwglazzvvvyrlcdyduk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_mEpO9c-i8d5JG-SE_0-u4A_97WvIelZ";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function initialize() {
+  const status = document.getElementById("status");
+
+  try {
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) {
+      window.location.replace("../index.html");
+      return;
+    }
+
+    const { data: profile, error: profileError } = await db
+      .from("profiles")
+      .select("full_name, role")
+      .eq("id", data.user.id)
+      .single();
+
+    if (profileError) {
+      throw profileError;
+    }
+
+    if (!profile || profile.role !== "admin") {
+      status.textContent = "Access denied. Administrator account required.";
+      return;
+    }
+
+    document.getElementById("welcome").textContent =
+      "Welcome, " + profile.full_name;
+
+    status.hidden = true;
+    document.getElementById("dashboard").hidden = false;
+
+    await loadDashboard();
+
+  } catch (error) {
+    status.textContent = "Unable to load your account: " + error.message;
+  }
+}
+
+async function loadDashboard() {
+  const errorBox = document.getElementById("error");
+  errorBox.textContent = "";
+
+  const requests = [
+    {
+      id: "students",
+      query: db.from("profiles")
+        .select("*", { count: "exact", head: true })
+        .eq("role", "student")
+    },
+    {
+      id: "teachers",
+      query: db.from("profiles")
+        .select("*", { count: "exact", head: true })
+        .eq("role", "teacher")
+    },
+    {
+      id: "classes",
+      query: db.from("classes")
+        .select("*", { count: "exact", head: true })
+    },
+    {
+      id: "units",
+      query: db.from("units")
+        .select("*", { count: "exact", head: true })
+    }
+  ];
+
+  await Promise.all(requests.map(async item => {
+    const target = document.getElementById(item.id);
+    target.textContent = "...";
+
+    try {
+      const { count, error } = await item.query;
+
+      if (error) throw error;
+
+      target.textContent = count ?? "—";
+
+    } catch (error) {
+      target.textContent = "—";
+      errorBox.textContent += item.id + ": " + error.message + " ";
+    }
+  }));
+}
+
+document.getElementById("refresh").onclick = loadDashboard;
+
+document.getElementById("logout").onclick = async () => {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    document.getElementById("error").textContent = error.message;
+    return;
+  }
+
+  window.location.replace("../index.html");
+};
+
+db.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    window.location.replace("../index.html");
+  }
+});
+
+initialize();
+</script>
+
+</body>
+</html>
