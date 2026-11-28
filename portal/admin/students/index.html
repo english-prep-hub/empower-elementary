@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Prep Hub | Student Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f4f7fb;
+  color:#15213b;
+  font-family:system-ui,sans-serif;
+}
+header{
+  background:#071d43;
+  color:white;
+  padding:35px 24px;
+  border-bottom:6px solid #f42b59;
+}
+.header-inner{
+  max-width:1100px;
+  margin:auto;
+}
+header h1{margin:10px 0}
+header p{color:#dce6f6}
+main{
+  max-width:1100px;
+  margin:35px auto;
+  padding:0 20px;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin-bottom:25px;
+}
+.card{
+  background:white;
+  border:1px solid #dbe2ec;
+  border-radius:12px;
+  padding:22px;
+}
+.stat-label{
+  color:#64748b;
+  font-size:14px;
+}
+.stat-number{
+  font-size:32px;
+  font-weight:bold;
+  margin-top:8px;
+}
+.toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+input{
+  width:100%;
+  padding:13px;
+  border:1px solid #aab7c9;
+  border-radius:8px;
+  font:inherit;
+  margin:15px 0;
+}
+button,.button{
+  background:#071d43;
+  color:white;
+  border:0;
+  border-radius:7px;
+  padding:12px 18px;
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+}
+button:disabled{
+  background:#dfe5ed;
+  color:#64748b;
+  cursor:not-allowed;
+}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  text-align:left;
+  padding:15px 10px;
+  border-bottom:1px solid #e2e8f0;
+}
+th{
+  background:#f4f7fb;
+  font-size:13px;
+}
+.role{
+  background:#e8eef8;
+  color:#071d43;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+}
+#message{
+  padding:15px 0;
+  color:#64748b;
+  white-space:pre-wrap;
+}
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+footer{
+  text-align:center;
+  color:#64748b;
+  padding:35px 20px;
+  font-size:13px;
+}
+[hidden]{display:none!important}
+@media(max-width:650px){
+  .stats{grid-template-columns:1fr}
+  header h1{font-size:26px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="header-inner">
+<small>ENGLISH PREP HUB</small>
+<h1>Student Management</h1>
+<p>Manage student accounts and enrolments.</p>
+</div>
+</header>
+
+<main>
+
+<p id="authMessage" role="status">Checking access...</p>
+
+<div id="dashboard" hidden>
+
+<div class="stats">
+
+<div class="card">
+<div class="stat-label">Total Students</div>
+<div class="stat-number" id="totalStudents">—</div>
+</div>
+
+<div class="card">
+<div class="stat-label">Total Classes</div>
+<div class="stat-number" id="totalClasses">—</div>
+</div>
+
+<div class="card">
+<div class="stat-label">Learning Modules</div>
+<div class="stat-number" id="totalUnits">—</div>
+</div>
+
+</div>
+
+<section class="card">
+
+<div class="toolbar">
+<h2>Student List</h2>
+<button disabled title="Account creation coming soon">
++ Add Student
+</button>
+</div>
+
+<input
+  type="search"
+  id="search"
+  placeholder="Search students by name..."
+  aria-label="Search students"
+>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Student Name</th>
+<th>Role</th>
+<th>Registration Date</th>
+</tr>
+</thead>
+<tbody id="studentRows"></tbody>
+</table>
+</div>
+
+<p id="message" role="status">Loading students...</p>
+
+</section>
+
+<div class="actions">
+<a class="button" href="../">
+Back to Admin Dashboard
+</a>
+<button id="refresh">Refresh Student List</button>
+<button id="logout">Sign out</button>
+</div>
+
+</div>
+
+</main>
+
+<footer>
+English Prep Hub · Learn · Practise · Improve
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const db = window.supabase.createClient(
+  'https://tvwglazzvvvyrlcdyd uk.supabase.co'.replace(/ /g,''),
+  'sb_publishable_mEpO9c-i8d5JG-SE_0-u4A_97WvIelZ'
+);
+
+const authMessage = document.getElementById('authMessage');
+const dashboard = document.getElementById('dashboard');
+const message = document.getElementById('message');
+const rows = document.getElementById('studentRows');
+const search = document.getElementById('search');
+
+let students = [];
+
+async function checkAccess(){
+
+  const {data,error} = await db.auth.getUser();
+
+  if(error || !data.user){
+    window.location.replace('../../');
+    return false;
+  }
+
+  const result = await db
+    .from('profiles')
+    .select('role')
+    .eq('id',data.user.id)
+    .single();
+
+  if(result.error || result.data?.role !== 'admin'){
+    dashboard.hidden = true;
+    authMessage.textContent =
+      'Access denied. Administrator access is required.';
+    return false;
+  }
+
+  authMessage.hidden = true;
+  dashboard.hidden = false;
+
+  return true;
+}
+
+async function loadStudents(){
+
+  if(!(await checkAccess())) return;
+
+  message.textContent = 'Loading students...';
+  rows.replaceChildren();
+  students = [];
+
+  const result = await db
+    .from('profiles')
+    .select('id,full_name,role,created_at')
+    .eq('role','student')
+    .order('full_name');
+
+  if(result.error){
+    document.getElementById('totalStudents').textContent = '—';
+    message.textContent = result.error.message;
+    return;
+  }
+
+  students = result.data || [];
+
+  document.getElementById('totalStudents').textContent =
+    students.length;
+
+  renderStudents();
+
+  const classes = await db
+    .from('classes')
+    .select('*',{count:'exact',head:true});
+
+  document.getElementById('totalClasses').textContent =
+    classes.error ? '—' : classes.count;
+
+  const units = await db
+    .from('units')
+    .select('*',{count:'exact',head:true});
+
+  document.getElementById('totalUnits').textContent =
+    units.error ? '—' : units.count;
+}
+
+function renderStudents(){
+
+  const term = search.value.trim().toLowerCase();
+
+  const filtered = students.filter(student =>
+    (student.full_name || '').toLowerCase().includes(term)
+  );
+
+  rows.replaceChildren();
+
+  filtered.forEach(student => {
+
+    const tr = document.createElement('tr');
+
+    const name = document.createElement('td');
+    name.textContent = student.full_name;
+
+    const role = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = 'role';
+    badge.textContent = 'Student';
+    role.appendChild(badge);
+
+    const date = document.createElement('td');
+    date.textContent = student.created_at
+      ? new Date(student.created_at).toLocaleDateString('en-GB')
+      : '—';
+
+    tr.append(name,role,date);
+    rows.appendChild(tr);
+  });
+
+  if(students.length === 0){
+    message.textContent = 'No students registered yet.';
+  }else if(filtered.length === 0){
+    message.textContent = 'No matching students found.';
+  }else{
+    message.textContent =
+      filtered.length + ' student(s) displayed.';
+  }
+}
+
+search.addEventListener('input',renderStudents);
+
+document.getElementById('refresh').onclick = loadStudents;
+
+document.getElementById('logout').onclick = async function(){
+  const {error} = await db.auth.signOut();
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+  window.location.replace('../../');
+};
+
+loadStudents();
+</script>
+
+</body>
+</html>
